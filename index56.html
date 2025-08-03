@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Highlight.js CSS + Script -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.css">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    hljs.highlightAll();
+  });
+</script>
+
+
+
+  <meta charset="UTF-8" />
+  <title>Hauptseite – Seitenmanager</title>
+  <script src="https://cdn.jsdelivr.net/npm/js-beautify@1.14.7/js/lib/beautify.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --bg: #f4f4f5;
+      --fg: #1a1a1a;
+      --bl: #1a1a1a;
+      --wh: #f4f4f5;
+      --card: #ffffff;
+      --accent: #4f46e5;
+      --accent-light: #818cf8;
+    }
+
+    body.dark {
+      --bg: #1a1a1a;
+      --fg: #f4f4f5;
+      --bl: #1a1a1a;
+      --wh: #f4f4f5;
+      --card: #2a2a2a;
+      --accent: #818cf8;
+      --accent-light: #a5b4fc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: var(--accent);
+      color: white;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    .top-buttons button {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      margin-left: 0.75rem;
+      cursor: pointer;
+    }
+
+    .container {
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+  padding: 1rem;
+}
+
+
+    .card {
+      background: var(--card);
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      margin-bottom: 1rem;
+    }
+
+    .flex-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button, input, select {
+      font: inherit;
+      padding: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: var(--accent);
+      color: var(--wh);
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--accent-light);
+    }
+
+    .page-actions button {
+      margin-right: 0.25rem;
+    }
+
+    .modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--card);
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  z-index: 10;
+  display: none;
+  max-width: 90%;
+  width: auto;
+  max-height: 90vh;          /* verhindert unendliches Hochwachsen */
+  overflow-y: auto;          /* aktiviert Scrollen bei Überlauf */
+  max-width: 95vw;           /* erlaubt breites Aufspannen */
+  overflow-x: hidden;        /* optional: bei zu vielen Buttons */
+}
+.modal.active {
+  display: block;
+}
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--fg);
+      width:  auto;
+    }
+
+    .search-bar {
+      margin-bottom: 1rem;
+    }
+
+    .editor-area {
+      width: 100%;
+      height: 300px;
+    }
+
+    .floating-page {
+      position: fixed;
+      top: 10%;
+      left: 5%;
+      width: 90%;
+      height: 80%;
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      padding: 1rem;
+      z-index: 9;
+      display: none;
+      flex-direction: column;
+    }
+
+    .floating-page iframe {
+      flex-grow: 1;
+      border: none;
+      width: 100%;
+    }
+
+    .floating-page .close-btn {
+      align-self: flex-end;
+      margin-bottom: 0.5rem;
+      width: auto;
+    }
+
+    .file-list {
+      margin: 0.5rem 0;
+    }
+
+    .file-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.3rem 0;
+    }
+    
+    #fileListContent li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.5rem 0;
+}
+
+#fileListContent li div {
+  margin-top: 0.25rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+
+    .file-list button {
+      margin-left: 0.5rem;
+      background: crimson;
+    }
+
+
+    pre code {
+  font-family: monospace;
+}
+
+
+.settings-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-start;
+  width: auto;
+}
+
+.settings-buttons button {
+  flex: 1 1 calc(50% - 0.5rem);
+  min-width: 140px;
+}
+
+.grid-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-start;
+  width: auto;
+}
+
+#toolsModal.modal {
+  width: 90vw;
+  max-width: 1200px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+#toolsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+}
+
+#toolsContainer > div.card {
+  width: 280px;
+}
+
+
+.grid-buttons button {
+  flex: 1 1 calc(50% - 0.5rem);
+  min-width: 140px;
+  width: auto;
+}
+
+.modal video {
+  border-radius: 8px;
+  max-height: 70vh;
+}
+
+#videoModal.modal {
+  width: 90%;
+  max-width: 1000px;
+  height: auto;
+}
+
+#videoModal video {
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  border-radius: 10px;
+}
+#videoModal {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes shakeDice {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-3px, 2px) rotate(-2deg); }
+  50% { transform: translate(3px, -2px) rotate(2deg); }
+  75% { transform: translate(-2px, 1px) rotate(-1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.shake {
+  animation: shakeDice 0.4s ease;
+}
+
+
+
+.rotate-animation {
+  animation: spinRotate 10.6s ease;
+}
+
+@keyframes spinOnce {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.spin-once {
+  animation: spinOnce 0.6s ease;
+}
+
+
+
+body.upside-down {
+  transform: rotate(180deg); /*Brauch ich nicht mehr, bleibt aber erstmal*/
+}
+
+#colorToggleBtn {
+  transition: background-color 0.4s ease, color 0.4s ease;
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  border-radius: 6px;
+  width: auto;
+}
+
+
+
+@media (max-width: 600px) {
+  .tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 1rem;
+  }
+
+  .top-buttons button {
+    font-size: 1rem;
+    margin-left: 0.5rem;
+    width: auto;
+  }
+
+  .settings-buttons button,
+  .grid-buttons button {
+    flex: 1 1 100%;
+    width: auto;
+  }
+
+  .modal {
+    width: 95%;
+    height: auto;
+  }
+
+  .floating-page {
+    width: 95%;
+    height: 90%;
+    top: 5%;
+    left: 2.5%;
+  }
+}
+@keyframes rainbowBackground {
+  0% { background-color: red; color: white; }
+  14% { background-color: orange; }
+  28% { background-color: yellow; color: black; }
+  42% { background-color: lime; }
+  56% { background-color: cyan; color: black; }
+  70% { background-color: blue; color: white; }
+  84% { background-color: violet; }
+  100% { background-color: red; }
+}
+
+.rainbow-mode * {
+  animation: rainbowBackground 5s infinite linear;
+
+
+
+
+/*
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-150vh) rotate(5deg);
+    opacity: 0;
+  }
+}
+
+@keyframes floatZzz {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-50vh) rotate(5deg);
+  }
+  100% {
+    transform: translateY(-120vh) rotate(-5deg);
+    opacity: 0;
+  }
+}
+
+.floating-z {
+  position: top;
+  top: -40px;
+  font-size: 2rem;
+  pointer-events: none;
+  animation: floatZzz 5s ease-in forwards;
+  z-index: 99999;
+  opacity: 0.9;
+  user-select: none;
+}
+*/
+
+}
+
+
+  </style>
+  <!-- ✅ Prism.js für Syntax-Highlighting -->
+<link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css" rel="stylesheet" id="prism-theme" />
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
+
+<!-- ✅ CodeMirror CSS & JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.15/lib/codemirror.min.css">
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.15/lib/codemirror.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.15/mode/css/css.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.15/mode/javascript/javascript.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.15/mode/css/css.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.15/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.15/mode/xml/xml.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.15/mode/json/json.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.15/theme/darcula.min.css">
+
+<link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" id="prism-theme" />
+
+<link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css" rel="stylesheet" disabled id="prism-dark-theme" />
+
+</head>
+<body>
+    <header>
+        <h1>Hauptseite – Seitenmanager</h1>
+        <div class="top-buttons">
+          <div id="headerTimer" style="margin-right: 1rem; display: none; font-weight: bold; font-size: 1rem;">
+            ⏱️ <span id="headerTimerDisplay">00:00</span>
+          </div>
+          <button onclick="toggleSettings()">🔧</button>
+          <button onclick="toggleTools()">🛠️</button>
+          <button onclick="toggleUpsideDown()">🔄 drehen</button> <!--Dreht nur den Knopf selbst-->
+        </div>
+      </header>
+      
+  <div class="container">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍 Seiten suchen..." oninput="renderPages()">
+    </div>
+    <div class="card">
+      <div class="flex-row">
+        <input type="text" id="pageName" placeholder="Neuer Seitenname">
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <label>
+              📄 Einzelne Dateien:
+              <input type="file" id="pageFiles" multiple>
+            </label>
+            <label>
+              📁 Ganzer Ordner:
+              <input type="file" id="pageFolder" webkitdirectory directory multiple>
+            </label>
+          </div>
+          
+        <button onclick="createPage()">➕ Seite</button>
+      </div>
+    </div>
+    <div id="pagesList"></div>
+  </div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-header">
+      <h2>⚙️ Einstellungen</h2>
+      <button class="close-btn" onclick="toggleSettings()">✖</button>
+    </div>
+    <p><strong>Version:</strong> v0.10-1 Beta</p>
+    <p><strong>Erstellt:</strong> ChatGPT und N.St.</p>
+    <p><strong>Gespeicherte Seiten:</strong> <span id="pageCount">0</span></p>
+    <p>📏 <strong>Codezeilen insgesamt:</strong> <span id="lineCount">0</span></p>
+
+    <hr>
+    <div class="settings-buttons">
+      <button onclick="toggleDarkMode()">🌙/☀️ Modus</button>
+      <button onclick="toggleCssEditor()">🎨 CSS bearbeiten</button>
+      <button onclick="toggleDesignManager()">🧵 Designs</button>
+      <button onclick="downloadBackup()">💾 Backup</button>
+      <button onclick="uploadBackup()">📤 Backup laden</button>
+      <!-- 🐞 Debug-Buttons -->
+      <div id="debugButtons" class="settings-buttons" style="display: none;">
+        <button onclick="openCodeEditor()">🧠 Code</button>
+        <button onclick="downloadExtremeBackup()">💣 Extreme Backup</button>
+        <button onclick="logAllPagesToConsole()">📋 Seiten loggen</button>
+        <button onclick="simulateError()">💥 Testfehler</button>
+        <button onclick="wipeConsole()">🧹 Konsole leeren</button>
+      </div>
+      
+
+      <label style="flex: 1 1 100%;">
+        <input type="file" id="backupInput" accept=".json" />
+      </label>
+      <button id="colorToggleBtn" onclick="changeSelfColor()">🌈 Ich ändere meine Farbe</button>
+      <button onclick="toggleRunawayMode()">🏃 Weglauf-Modus</button>
+      <button onclick="applyGravity()">🪂 Schwerkraft</button>
+      <button onclick="toggleMusic()">🎵 Musik</button>
+      <label style="flex: 1 1 100%;">🔊 Lautstärke:
+        <input type="range" min="0" max="1" step="0.01" id="volumeSlider" onchange="updateVolume()" style="width: 100%;">
+      </label>
+      <button onclick="clearAllPages()" style="background: crimson;">🗑️ Alle Seiten löschen</button>
+      <button onclick="deleteEverything()" style="background: darkred; color: white;">🧨 ALLES löschen</button>
+    </div>
+    
+</div>
+<div class="modal" id="toolsModal">
+  <div class="modal-header">
+    <h2>🛠️ Tools & Minispiele</h2>
+    <button class="close-btn" onclick="toggleTools()">✖</button>
+  </div>
+  <div id="toolsContainer"></div>
+</div>
+
+    <!--    <button onclick="toggleNotesModal()">📝 Notizen öffnen</button>     -->
+  </div>
+  
+   
+
+
+  </div>
+
+
+  <div class="modal" id="gameSelectorModal">
+    <div class="modal-header">
+      <h2>🎮 Minispiele</h2>
+      <button class="close-btn" onclick="toggleGameSelectorModal(false)">✖</button>
+    </div>
+    <div class="grid-buttons" style="padding: 1rem;">
+      <button onclick="toggleTicTacToeModal(true)">❌⭕ Tic-Tac-Toe</button>
+      <button onclick="toggleMemoryModal(true)">🃏 Memory</button>
+      <button onclick="toggleHangmanModal(true)">🔤 Hangman</button>
+      <button onclick="toggleDiceGameModal(true)">🎲 Würfeln</button>
+    </div>
+    
+    
+  </div>
+  
+  <div class="modal" id="memoryModal">
+    <div class="modal-header">
+      <h2>🃏 Memory</h2>
+      <button class="close-btn" onclick="toggleMemoryModal(false)">✖</button>
+    </div>
+    <div style="padding: 1rem; text-align: center;">
+      <div id="memoryBoard" style="display: grid; grid-template-columns: repeat(4, 80px); gap: 10px; justify-content: center;"></div>
+      <div id="memoryStatus" style="margin-top: 1rem; font-weight: bold;"></div>
+      <button onclick="startMemoryGame()" style="margin-top: 1rem;">🔄 Neu mischen</button>
+    </div>
+  </div>
+  
+
+
+
+
+
+
+  <div class="modal" id="videoModal">
+    <div class="modal-header">
+      <h2>🎬 Trailer</h2>
+      <button class="close-btn" onclick="toggleVideoModal(false)">✖</button>
+    </div>
+    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px;">
+      <iframe src="https://www.youtube.com/embed/3SYFi4qcGc4"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+              style="position: absolute; top:0; left:0; width:100%; height:100%;">
+      </iframe>
+    </div>
+  </div>
+  
+
+
+<div class="modal" id="programCodeModal">
+  <div class="modal-header">
+    <h2>🧠 Programmcode bearbeiten</h2>
+    <button class="close-btn" onclick="toggleProgramCodeModal(false)">✖</button>
+  </div>
+
+  <div id="programCodeEditor" style="height: 300px; border: 1px solid #ccc; border-radius: 6px;"></div>
+
+  <label style="display: block; margin-top: 0.5rem;">
+    🔐 Passwort: <input type="password" id="programCodePassword" placeholder="1234" style="width: 150px;" />
+  </label>
+
+  <button onclick="applyModifiedCode()" style="margin-top: 1rem;">✅ Anwenden</button>
+</div>
+
+
+
+
+
+
+
+<!-- 📁 MODAL für Dateiliste -->
+<div class="modal" id="fileListModal">
+  <div class="modal-header">
+    <h2>📁 Dateiliste</h2>
+    <button class="close-btn" onclick="toggleFileList()">✖</button>
+  </div>
+ <ul id="fileListContent" style="list-style: none; padding: 0; margin: 0;"></ul>
+</div>
+
+
+
+  <div class="floating-page" id="previewPane">
+    <button class="close-btn" onclick="togglePreview(false)">✖ Seite schließen</button>
+    <iframe id="previewFrame"></iframe>
+  </div>
+
+
+
+  
+  <script>
+    
+    let pages = JSON.parse(localStorage.getItem('pages') || '[]');
+    let darkMode = localStorage.getItem('darkMode') === 'true';
+
+
+
+    const pageNameInput = document.getElementById('pageName');
+    const pageFilesInput = document.getElementById('pageFiles');
+    const pagesContainer = document.getElementById('pagesList');
+
+    function savePages() {
+      localStorage.setItem('pages', JSON.stringify(pages));
+    }
+
+    function createPage() {
+  const name = pageNameInput.value.trim();
+  const fileInputs = [
+    ...Array.from(document.getElementById('pageFiles').files),
+    ...Array.from(document.getElementById('pageFolder').files)
+  ];
+
+  // 👇 Zeige Warnung, wenn kein Name eingegeben wurde
+  if (!name) {
+    alert("❗ Bitte gib einen Namen für die Seite ein.");
+    return;
+  }
+
+  // 👇 Zeige Warnung, wenn keine Dateien ausgewählt wurden
+  if (fileInputs.length === 0) {
+    alert("❗ Bitte wähle mindestens eine Datei oder einen Ordner aus.");
+    return;
+  }
+
+  const newPage = { name, files: [] };
+
+  // 👉 Dateien einlesen
+  const readers = fileInputs.map(file => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve({ name: file.webkitRelativePath || file.name, content: r.result });
+    r.onerror = () => reject(`Fehler beim Lesen der Datei: ${file.name}`);
+    r.readAsText(file);
+  }));
+
+  Promise.all(readers)
+    .then(fileObjs => {
+      newPage.files = fileObjs.map(f => ({ ...f, note: '' }));
+      pages.push(newPage);
+      savePages();
+      renderPages();
+      pageNameInput.value = '';
+      document.getElementById('pageFiles').value = '';
+      document.getElementById('pageFolder').value = '';
+      alert("✅ Seite erfolgreich hinzugefügt!");
+    })
+    .catch(error => {
+      alert("❌ Fehler beim Einlesen der Dateien:\n" + error);
+    });
+}
+
+
+
+    function renderPages() {
+      pagesContainer.innerHTML = '';
+      let totalLines = 0;
+pages.forEach(p => {
+  p.files.forEach(f => {
+    totalLines += (f.content.match(/\n/g) || []).length + 1;
+  });
+});
+document.getElementById('lineCount').textContent = totalLines.toLocaleString();
+
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const filteredPages = pages.filter(p => {
+  const nameMatch = p.name.toLowerCase().includes(search);
+  const fileMatch = p.files.some(f =>
+    f.name.toLowerCase().includes(search) ||
+    f.content.toLowerCase().includes(search)
+  );
+  return nameMatch || fileMatch;
+});
+
+      document.getElementById('pageCount').textContent = pages.length;
+
+      filteredPages.forEach((page, pageIndex) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h3>${page.name}</h3>
+      <button onclick="removePage(${pageIndex})" style="background: crimson;">🗑️ Seite löschen</button>
+    </div>
+    <ul class="file-list">${page.files.map((f, i) => `
+      <li>
+  <div>
+    <strong>${f.name}</strong>
+    <input type="text" placeholder="📝 Kommentar" value="${f.note || ''}" 
+      onchange="updateNote(${pageIndex}, ${i}, this.value)" 
+      style="margin-top: 0.25rem; width: 100%; max-width: 400px;" />
+  </div>
+  <div>
+    <button onclick="editFile(${pageIndex}, ${i})">✏️</button>
+    ${f.name.endsWith('.js') ? `<button onclick="viewJsFile(${pageIndex}, ${i})">🧠 Anzeigen</button>` : ''}
+    ${f.name.endsWith('.txt') ? `<button onclick="viewTxtFile(${pageIndex}, ${i})">📝 Anzeigen</button>` : ''}
+    ${f.name.endsWith('.json') ? `<button onclick="viewTxtFile(${pageIndex}, ${i})">🧾 Anzeigen</button>` : ''}
+    ${f.name.endsWith('.css') ? `<button onclick="viewTxtFile(${pageIndex}, ${i})">🎨 Anzeigen</button>` : ''}
+    ${f.name.endsWith('.html') ? `<button onclick="viewHtmlFile(${pageIndex}, ${i})">🌐 Anzeigen</button>` : ''}
+    <button onclick="removeFile(${pageIndex}, ${i})">❌</button>
+  </div>
+</li>
+
+    `).join('')}</ul>
+    <div class="flex-row">
+      <input type="file" onchange="addFiles(event, ${pageIndex})" multiple />
+      <button onclick="viewPage(${pageIndex})">📄 Anzeigen</button>
+      <button onclick="showFileList(${pageIndex})">📁 Dateiliste</button>
+
+    </div>
+  `;
+  pagesContainer.appendChild(card);
+});
+
+    }
+
+    function viewPage(index) {
+      const page = pages[index];
+      const htmlFile = page.files.find(f => f.name.endsWith('.html'));
+      if (!htmlFile) return alert("Keine HTML-Datei vorhanden.");
+
+      let doc = htmlFile.content;
+      page.files.forEach(f => {
+        if (f.name.endsWith('.js')) {
+          doc += `<script>${f.content}<\/script>`;
+        }
+      });
+
+      document.getElementById('previewFrame').srcdoc = doc;
+      togglePreview(true);
+    }
+
+    function removeFile(pageIdx, fileIdx) {
+      pages[pageIdx].files.splice(fileIdx, 1);
+      savePages();
+      renderPages();
+    }
+
+    function updateNote(pageIdx, fileIdx, newNote) {
+  pages[pageIdx].files[fileIdx].note = newNote;
+  savePages();
+}
+
+
+    function addFiles(event, pageIdx) {
+      const files = Array.from(event.target.files);
+      const readers = files.map(file => new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => res({ name: file.name, content: r.result });
+        r.readAsText(file);
+      }));
+
+      Promise.all(readers).then(newFiles => {
+        pages[pageIdx].files.push(...newFiles);
+        savePages();
+        renderPages();
+      });
+    }
+
+    let cmEditor = null;
+    let cssEditor = null;
+    let cmInstance = null;
+
+
+function editFile(pageIdx, fileIdx) {
+  const file = pages[pageIdx].files[fileIdx];
+  const mode = detectMode(file.name);
+  document.getElementById('editFileName').textContent = file.name;
+
+  toggleEditModal(true); // Modal erst öffnen, dann DOM ist da
+
+  setTimeout(() => {
+    if (!cmInstance) {
+      cmInstance = CodeMirror(document.getElementById('codeEditor'), {
+        value: file.content,
+        lineNumbers: true,
+        mode: mode,
+        theme: darkMode ? 'darcula' : 'default',
+        autofocus: true,
+        lineWrapping: true
+      });
+    } else {
+      cmInstance.setOption('mode', mode);
+      cmInstance.setValue(file.content);
+    }
+
+    // Speicherknopf
+    document.getElementById('saveEditBtn').onclick = function () {
+      const updated = cmInstance.getValue();
+      pages[pageIdx].files[fileIdx].content = updated;
+      savePages();
+      renderPages();
+      toggleEditModal(false);
+    };
+  }, 10); // kleiner Delay, damit Modal-Content existiert
+}
+
+function renderDebugButtons() {
+  const div = document.getElementById("debugButtons");
+  if (div) div.style.display = "flex";
+}
+
+function removeDebugButtons() {
+  const div = document.getElementById("debugButtons");
+  if (div) div.style.display = "none";
+}
+
+function openCodeEditor() {
+  const code = document.documentElement.outerHTML;
+  const editor = prompt("🧠 HTML bearbeiten (nur wenn du weißt, was du tust):", code);
+
+  if (editor !== null) {
+    const pw = prompt("🔐 Passwort zur Übernahme?");
+    if (pw === "parrot") {
+      document.open();
+      document.write(editor);
+      document.close();
+    } else {
+      alert("❌ Falsches Passwort");
+    }
+  }
+}
+
+function downloadExtremeBackup() {
+  const fullBackup = {
+    pages: JSON.parse(localStorage.getItem('pages') || '[]'),
+    designs: JSON.parse(localStorage.getItem('savedDesigns') || '[]'),
+    customCSS: localStorage.getItem('customCSS') || '',
+    userNotes: localStorage.getItem('userNotes') || '',
+    calendarNotes: {},
+    fullLocalStorage: {}
+  };
+  function logAllPagesToConsole() {
+  console.log("📦 Alle gespeicherten Seiten:");
+  console.log(JSON.stringify(pages, null, 2));
+  alert("📋 Alle Seiten wurden in die Konsole geloggt (F12).");
+}
+
+function simulateError() {
+  try {
+    throw new Error("💥 Dies ist ein Testfehler im Debugmodus!");
+  } catch (e) {
+    console.error("🛠️ Simulierter Fehler:", e);
+    alert("⚠️ Ein Testfehler wurde ausgelöst. Siehe Konsole (F12).");
+  }
+}
+
+function wipeConsole() {
+  console.clear();
+  alert("🧹 Konsole wurde gelöscht.");
+}
+
+
+  // Kalender-Notizen extrahieren
+  for (let key in localStorage) {
+    if (key.startsWith('calendarNote_')) {
+      fullBackup.calendarNotes[key] = localStorage.getItem(key);
+    }
+  }
+
+  // ALLES aus LocalStorage sichern
+  for (let key in localStorage) {
+    fullBackup.fullLocalStorage[key] = localStorage.getItem(key);
+  }
+
+  // HTML des Programms
+  fullBackup.programCode = document.documentElement.outerHTML;
+
+  const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  const now = new Date().toISOString().slice(0,19).replace(/[:T]/g, '-');
+  link.href = URL.createObjectURL(blob);
+  link.download = `extreme-backup_${now}.json`;
+  link.click();
+}
+
+let programEditor = null;
+
+function toggleProgramCodeModal(show = false) {
+  const modal = document.getElementById('programCodeModal');
+  modal.classList.toggle('active', show);
+
+  if (show) {
+    const editorArea = document.getElementById('programCodeEditor');
+    const html = document.documentElement.outerHTML;
+
+    if (!programEditor) {
+      programEditor = CodeMirror(editorArea, {
+        value: html,
+        mode: "htmlmixed",
+        theme: darkMode ? "darcula" : "default",
+        lineNumbers: true,
+        lineWrapping: true
+      });
+    } else {
+      programEditor.setValue(html);
+    }
+  }
+}
+
+function openCodeEditor() {
+  toggleProgramCodeModal(true);
+}
+
+function applyModifiedCode() {
+  const pw = document.getElementById('programCodePassword').value;
+  if (pw !== 'parrot') {
+    alert("❌ Falsches Passwort!");
+    return;
+  }
+
+  const updated = programEditor.getValue();
+  document.open();
+  document.write(updated);
+  document.close();
+}
+
+
+
+
+
+    function toggleSettings() {
+      document.getElementById('settingsModal').classList.toggle('active');
+    }
+
+    //Der Folgende code wird hoffentlich das einbauen von Tools
+    const toolsList = [
+  {
+  name: "Trailer ansehen",
+  icon: "🎬",
+  description: "Zeigt ein eingebettetes Video",
+  action: () => toggleVideoModal(true)
+  },
+  {
+    name: "Notizen",
+    icon: "📝",
+    description: "Kurze Notizen speichern",
+    action: () => toggleNotesModal()
+  },
+  {
+    name: "Timer",
+    icon: "⏱️",
+    description: "Ein einfacher Timer mit Start, Stopp und Zurücksetzen",
+    action: () => toggleTimerModal(true)
+  },
+  {
+    name: "Kalender",
+    icon: "📆",
+    description: "Datum auswählen und Notizen speichern",
+    action: () => toggleCalendarModal(true)
+  },
+  {
+    name: "Zufallszahl",
+    icon: "🎲",
+    description: "Generiert eine Zahl von 1 bis 100",
+    action: () => openRandomGenerator()
+  },
+  {
+    name: "Minispiele",
+    icon: "🎮",
+    description: "Spaßige Spiele für Zwischendurch",
+    action: () => toggleGameSelectorModal(true)
+  }
+];
+
+
+function toggleNotesModal() {
+  alert("📝 Notizenfunktion ist noch nicht implementiert.");
+}
+
+function toggleTimerModal(show) {
+  alert("⏱️ Timerfunktion ist noch nicht implementiert.");
+}
+
+function toggleCalendarModal(show) {
+  alert("📆 Kalenderfunktion ist noch nicht implementiert.");
+}
+
+function toggleGameSelectorModal(show) {
+  const modal = document.getElementById('gameSelectorModal');
+  modal.classList.toggle('active', show);
+}
+
+
+
+
+function toggleTools() {
+  document.getElementById('toolsModal').classList.toggle('active');
+  if (document.getElementById('toolsModal').classList.contains('active')) {
+    renderTools();
+  }
+}
+
+
+function renderTools() {
+  const container = document.getElementById("toolsContainer");
+  container.innerHTML = '';
+
+  toolsList.forEach(tool => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.style.marginBottom = "0.5rem";
+    div.innerHTML = `
+  <strong>${tool.icon} ${tool.name}</strong>
+  <p style="margin: 0.5rem 0;">${tool.description}</p>
+  <div style="display:flex; justify-content:space-between;">
+    <button onclick="(${tool.action.toString()})()">🚀 Starten</button>
+    <button onclick="alert('ℹ️ Info zu ${tool.name} anzeigen')">ℹ️</button>
+  </div>
+`;
+
+    container.appendChild(div);
+  });
+}
+
+function toggleVideoModal(show = false) {
+  const modal = document.getElementById('videoModal');
+  const video = document.getElementById('trailerVideo');
+
+  if (show) {
+    modal.classList.add('active');
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  } else {
+    modal.classList.remove('active');
+    video.pause();
+  }
+}
+
+
+
+
+
+
+    function toggleDarkMode() {
+      darkMode = !darkMode;
+      document.body.classList.toggle('dark', darkMode);
+      localStorage.setItem('darkMode', darkMode);
+    
+      if (cmInstance) {
+  cmInstance.setOption("theme", darkMode ? "darcula" : "default");
+}
+updatePrismTheme();
+
+    }
+
+    function clearAllPages() {
+      if (confirm("Bist du sicher, dass du alles löschen willst?")) {
+        pages = [];
+        localStorage.removeItem('pages');
+        renderPages();
+      }
+    }
+
+    function togglePreview(show, src = '') {
+      const preview = document.getElementById('previewPane');
+      const frame = document.getElementById('previewFrame');
+      if (show && src) {
+        frame.src = src;
+        preview.style.display = 'flex';
+      } else if (show) {
+        preview.style.display = 'flex';
+      } else {
+        frame.src = '';
+        preview.style.display = 'none';
+      }
+    }
+    //---der Klotz hier ist alt. Brauch ich also nicht mehr---
+    // Wiederherstellung beim Laden
+    //if (localStorage.getItem('darkMode') === 'true') {
+    //  darkMode = true;
+    //  document.body.classList.add('dark');
+    //}
+    //---
+    function removePage(index) {
+  if (confirm(`Möchtest du die Seite "${pages[index].name}" wirklich löschen?`)) {
+    pages.splice(index, 1);
+    savePages();
+    renderPages();
+  }
+}
+function toggleCssEditor() {
+  const modal = document.getElementById('cssModal');
+  modal.classList.toggle('active');
+
+  const css = localStorage.getItem('customCSS') || '';
+  const cssEditorArea = document.getElementById('cssEditor');
+
+  if (!cmInstance || cmInstance.getTextArea && cmInstance.getTextArea().id !== 'cssEditor') {
+    cmInstance = CodeMirror(cssEditorArea, {
+      value: css,
+      lineNumbers: true,
+      mode: "css",
+      theme: darkMode ? "darcula" : "default",
+      autofocus: true,
+      lineWrapping: true
+    });
+
+    cmInstance.on("change", () => {
+      const live = document.getElementById('liveCssToggle')?.checked;
+      if (live) {
+        liveApplyCss(cmInstance.getValue());
+      }
+    });
+
+  } else {
+    cmInstance.setValue(css);
+    cmInstance.setOption("mode", "css");
+  }
+
+  // Vorschaustart bei Öffnung
+  const live = document.getElementById('liveCssToggle')?.checked;
+  if (live) {
+    liveApplyCss(css);
+  }
+}
+
+
+function liveApplyCss(css) {
+  let styleEl = document.getElementById('customStyle');
+
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'customStyle';
+    document.head.appendChild(styleEl);
+  }
+
+  styleEl.textContent = css;
+
+  if (cmInstance) {
+    cmInstance.setOption("theme", darkMode ? "darcula" : "default");
+  }
+
+  updatePrismTheme?.(); // optionales Theme-Update
+}
+
+
+function applyCustomCss() {
+  const css = cmInstance ? cmInstance.getValue() : '';
+
+  let styleEl = document.getElementById('customStyle');
+
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'customStyle';
+    document.head.appendChild(styleEl);
+  }
+
+
+
+function maybeLiveApplyCss(css) {
+  const isLive = document.getElementById('liveCssToggle')?.checked;
+  if (isLive) {
+    liveApplyCss(css);
+  }
+}
+
+
+
+  styleEl.textContent = css;
+    // 🆕 CSS speichern
+    localStorage.setItem('customCSS', css);
+
+    if (cmInstance) {
+  cmInstance.setOption("theme", darkMode ? "darcula" : "default");
+
+  if (cmInstance) {
+  cmInstance.setOption("theme", darkMode ? "darcula" : "default");
+}
+
+}
+updatePrismTheme();
+
+
+  }
+function viewJsFile(pageIdx, fileIdx) {
+  const file = pages[pageIdx].files[fileIdx];
+  const formatted = formatCode(file.content);
+  document.getElementById('jsPreviewContent').innerHTML =
+    `<code class="language-javascript">${Prism.highlight(formatted, Prism.languages.javascript, 'javascript')}</code>`;
+  toggleJsPreview(true);
+}
+
+function viewHtmlFile(pageIdx, fileIdx) {
+  const file = pages[pageIdx].files[fileIdx];
+  document.getElementById('htmlPreviewContent').innerHTML =
+    `<code class="language-markup">${Prism.highlight(file.content, Prism.languages.markup, 'markup')}</code>`;
+  toggleHtmlPreview(true);
+}
+
+
+
+function toggleHtmlPreview(show = false) {
+  const modal = document.getElementById('htmlPreviewModal');
+  modal.classList.toggle('active', show);
+}
+
+function viewJsonFile(pageIdx, fileIdx) {
+  const file = pages[pageIdx].files[fileIdx];
+  try {
+    const formatted = JSON.stringify(JSON.parse(file.content), null, 2);
+    document.getElementById('jsonPreviewContent').innerHTML =
+      `<code class="language-json">${Prism.highlight(formatted, Prism.languages.json, 'json')}</code>`;
+    toggleJsonPreview(true);
+  } catch (e) {
+    alert("❌ Ungültiges JSON:\n" + e.message);
+  }
+}
+
+
+function toggleJsonPreview(show = false) {
+  const modal = document.getElementById('jsonPreviewModal');
+  modal.classList.toggle('active', show);
+}
+
+function viewCssFile(pageIdx, fileIdx) {
+  const file = pages[pageIdx].files[fileIdx];
+  document.getElementById('cssPreviewContent').innerHTML =
+    `<code class="language-css">${Prism.highlight(file.content, Prism.languages.css, 'css')}</code>`;
+  toggleCssPreview(true);
+}
+
+
+function toggleCssPreview(show = false) {
+  const modal = document.getElementById('cssPreviewModal');
+  modal.classList.toggle('active', show);
+}
+
+function toggleJsPreview(show = false) {
+  const modal = document.getElementById('jsPreviewModal');
+  if (show) {
+    modal.classList.add('active');
+  } else {
+    modal.classList.remove('active');
+  }
+}
+
+function formatCode(code) {
+  // einfache Formatierung für lesbare Einrückung
+  try {
+    return js_beautify(code);
+  } catch (e) {
+    return code;
+  }
+}
+function viewTxtFile(pageIdx, fileIdx) {
+  const file = pages[pageIdx].files[fileIdx];
+  const encoded = Prism.util.encode(file.content);
+  document.getElementById('txtPreviewContent').innerHTML =
+    `<code>${encoded}</code>`;
+  toggleTxtPreview(true);
+}
+
+
+function toggleTxtPreview(show = false) {
+  const modal = document.getElementById('txtPreviewModal');
+  if (show) {
+    modal.classList.add('active');
+  } else {
+    modal.classList.remove('active');
+  }
+}
+//const audio = document.getElementById('backgroundMusic');
+const volumeSlider = document.getElementById('volumeSlider');
+let musicPlaying = false;
+
+// Lade gespeicherte Lautstärke beim Start
+const savedVolume = localStorage.getItem('musicVolume');
+if (savedVolume !== null) {
+  audio.volume = parseFloat(savedVolume);
+  volumeSlider.value = savedVolume;
+} else {
+  audio.volume = 0.5;
+  volumeSlider.value = 0.5;
+}
+
+function toggleMusic() {
+  if (musicPlaying) {
+    audio.pause();
+    musicPlaying = false;
+  } else {
+    audio.play().catch(() => alert("Musik kann nicht automatisch gestartet werden. Bitte zuerst auf die Seite klicken."));
+    musicPlaying = true;
+  }
+}
+
+function updateVolume() {
+  const volume = parseFloat(volumeSlider.value);
+  audio.volume = volume;
+  localStorage.setItem('musicVolume', volume);
+}
+
+
+function detectMode(filename) {
+  if (filename.endsWith('.js')) return 'javascript';
+  if (filename.endsWith('.css')) return 'css';
+  if (filename.endsWith('.html')) return 'htmlmixed';
+  if (filename.endsWith('.json')) return 'application/json';
+  return ''; // plain text
+}
+
+  </script>
+<div class="modal" id="cssModal">
+  <div class="modal-header">
+    <h2>🎨 CSS bearbeiten</h2>
+    <button class="close-btn" onclick="toggleCssEditor()">✖</button>
+  </div>
+
+  <div id="cssEditor" style="height: 300px; border: 1px solid #ccc; border-radius: 6px;"></div>
+
+  <label style="display:block; margin-top:0.5rem;">
+    <input type="checkbox" id="liveCssToggle" checked />
+    🔁 Live-Vorschau aktivieren
+  </label>
+
+  <button onclick="applyCustomCss()" style="margin-top: 1rem;">✅ Anwenden</button>
+</div>
+
+
+<div class="modal" id="jsPreviewModal">
+  <div class="modal-header">
+    <h2>🧠 JavaScript-Vorschau</h2>
+    <button class="close-btn" onclick="toggleJsPreview()">✖</button>
+  </div>
+  <pre id="jsPreviewContent" style="max-height:400px; overflow:auto;"><code class="language-javascript"></code></pre>
+
+</div>
+<div class="modal" id="txtPreviewModal">
+    <div class="modal-header">
+      <h2>📝 Textdatei Vorschau</h2>
+      <button class="close-btn" onclick="toggleTxtPreview()">✖</button>
+    </div>
+    <pre id="txtPreviewContent" style="max-height:400px; overflow:auto;"><code></code></pre>
+
+  </div>
+  <div class="modal" id="htmlPreviewModal">
+    <div class="modal-header">
+      <h2>🌐 HTML Vorschau (Quellcode)</h2>
+      <button class="close-btn" onclick="toggleHtmlPreview()">✖</button>
+    </div>
+    <pre id="htmlPreviewContent" style="max-height:400px; overflow:auto;"><code class="language-markup"></code></pre>
+
+
+  </div>
+  
+  <!-- JSON Vorschau -->
+<div class="modal" id="jsonPreviewModal">
+    <div class="modal-header">
+      <h2>🧾 JSON Vorschau</h2>
+      <button class="close-btn" onclick="toggleJsonPreview()">✖</button>
+    </div>
+    <pre id="jsonPreviewContent" style="max-height:400px; overflow:auto;"><code class="language-json"></code></pre>
+
+  </div>
+  
+  <!-- CSS Vorschau -->
+  <div class="modal" id="cssPreviewModal">
+    <div class="modal-header">
+      <h2>🎨 CSS Vorschau</h2>
+      <button class="close-btn" onclick="toggleCssPreview()">✖</button>
+    </div>
+    <pre id="cssPreviewContent" style="max-height:400px; overflow:auto;"><code class="language-css"></code></pre>
+
+  </div>
+  
+
+  <div class="modal" id="timerModal">
+    <div class="modal-header">
+      <h2>⏱️ Timer</h2>
+      <button class="close-btn" onclick="toggleTimerModal(false)">✖</button>
+    </div>
+    <div style="text-align: center; padding: 1rem;">
+      <h1 id="timerDisplay">00:00</h1>
+      <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1rem;">
+        <button onclick="startTimer()">▶️ Start</button>
+        <button onclick="stopTimer()">⏸️ Stopp</button>
+        <button onclick="resetTimer()">🔄 Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal" id="calendarModal">
+    <div class="modal-header">
+      <h2>📆 Kalender</h2>
+      <button class="close-btn" onclick="toggleCalendarModal(false)">✖</button>
+    </div>
+    <div style="padding: 1rem; text-align: center;">
+      <input type="date" id="calendarDate" style="font-size: 1rem; padding: 0.5rem;">
+      <textarea id="calendarNote" placeholder="📌 Notiz für dieses Datum..." style="width: 100%; height: 100px; margin-top: 1rem;"></textarea>
+      <br>
+      <button onclick="saveCalendarNote()" style="margin-top: 0.5rem;">💾 Speichern</button>
+    </div>
+  </div>
+  
+  <div class="modal" id="ticTacToeModal">
+    <div class="modal-header">
+      <h2>❌⭕ Tic-Tac-Toe</h2>
+      <button class="close-btn" onclick="toggleTicTacToeModal(false)">✖</button>
+    </div>
+    <div style="padding: 1rem; text-align: center;">
+      <div id="ticStatus" style="margin-bottom: 1rem; font-weight: bold;">Spieler X ist dran</div>
+      <div id="ticBoard" style="display: grid; grid-template-columns: repeat(3, 80px); gap: 5px; justify-content: center;"></div>
+      <button onclick="resetTicTacToe()" style="margin-top: 1rem;">🔄 Neues Spiel</button>
+    </div>
+  </div>
+  
+  <div class="modal" id="hangmanModal">
+    <div class="modal-header">
+      <h2>🔤 Hangman</h2>
+      <button class="close-btn" onclick="toggleHangmanModal(false)">✖</button>
+    </div>
+    <div style="padding: 1rem; text-align: center;">
+      <div id="hangmanWord" style="font-size: 2rem; letter-spacing: 0.5rem; margin-bottom: 1rem;"></div>
+      <div id="hangmanLetters" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1rem;"></div>
+      <div id="hangmanStatus" style="font-weight: bold; margin-bottom: 1rem;"></div>
+      <button onclick="startHangman()">🔄 Neues Wort</button>
+    </div>
+  </div>
+  
+  <div class="modal" id="diceGameModal">
+    <div class="modal-header">
+      <h2>🎲 Würfeln</h2>
+      <button class="close-btn" onclick="toggleDiceGameModal(false)">✖</button>
+    </div>
+    <div style="padding: 1rem; text-align: center;">
+      <div id="diceResult" style="font-size: 3rem; margin-bottom: 1rem;">–</div>
+      <button onclick="rollDice()">🎲 Würfeln</button>
+    </div>
+  </div>
+  
+
+
+
+
+
+
+
+
+  <!--<audio id="backgroundMusic" src="Background1.mp3" loop></audio>-->
+  <audio id="backgroundMusic"></audio>
+
+
+  <script>
+    //document.addEventListener("DOMContentLoaded", function () {
+      //const audio = document.getElementById('backgroundMusic');
+      //const volumeSlider = document.getElementById('volumeSlider');
+      //let musicPlaying = false;
+  
+      // Lautstärke beim Start setzen
+      //const savedVolume = localStorage.getItem('musicVolume');
+      //if (savedVolume !== null) {
+      //  audio.volume = parseFloat(savedVolume);
+      //  volumeSlider.value = savedVolume;
+      //} else {
+      //  audio.volume = 0.5;
+      //  volumeSlider.value = 0.5;
+      //}
+  
+      document.addEventListener("DOMContentLoaded", function () {
+  const audio = document.getElementById('backgroundMusic');
+  const volumeSlider = document.getElementById('volumeSlider');
+  let musicPlaying = false;
+  let musicList = ["Bg1.mp3", "Bg2.mp3", "Bg3.mp3", "Bg4.mp3", "Bg5.mp3"];
+  
+  // Funktion zum zufälligen MP3 auswählen
+  function getRandomSong(exclude = "") {
+    const filtered = musicList.filter(song => song !== exclude);
+    return filtered[Math.floor(Math.random() * filtered.length)];
+  }
+
+  function playRandomSong(previous = "") {
+    const next = getRandomSong(previous);
+    audio.src = next;
+    audio.play().catch(() => alert("🎵 Bitte zuerst irgendwo klicken, um Musik zu erlauben."));
+    musicPlaying = true;
+  }
+
+  // Event: Wenn aktuelles Lied vorbei ist – spiele neues zufälliges
+  audio.addEventListener("ended", () => {
+    playRandomSong(audio.src.split("/").pop());
+  });
+
+  // Button-Funktion
+  window.toggleMusic = function () {
+    if (musicPlaying) {
+      audio.pause();
+      musicPlaying = false;
+    } else {
+      playRandomSong();
+    }
+  };
+
+  window.updateVolume = function () {
+    const volume = parseFloat(volumeSlider.value);
+    audio.volume = volume;
+    localStorage.setItem('musicVolume', volume);
+  };
+
+  // Lautstärke initial setzen
+  const savedVolume = localStorage.getItem('musicVolume');
+  if (savedVolume !== null) {
+    audio.volume = parseFloat(savedVolume);
+    volumeSlider.value = savedVolume;
+  } else {
+    audio.volume = 0.5;
+    volumeSlider.value = 0.5;
+  }
+
+  updatePrismTheme();
+});
+
+  
+      window.updateVolume = function () {
+        const volume = parseFloat(volumeSlider.value);
+        audio.volume = volume;
+        localStorage.setItem('musicVolume', volume);
+      };
+      
+      updatePrismTheme();
+    
+  </script>
+  
+  <div class="modal" id="notesModal">
+    <div class="modal-header">
+      <h2>📝 Notizen</h2>
+      <button class="close-btn" onclick="toggleNotesModal()">✖</button>
+    </div>
+    <textarea id="notesArea" style="width:100%; height:200px;" placeholder="Schreib hier deine Notizen..."></textarea>
+    <button onclick="saveNotes()" style="margin-top: 1rem;">💾 Speichern</button>
+  </div>
+
+  <div class="modal" id="editModal">
+    <div class="modal-header">
+      <h2>✏️ Datei bearbeiten – <span id="editFileName"></span></h2>
+      <button class="close-btn" onclick="toggleEditModal(false)">✖</button>
+    </div>
+  
+    <!-- ✅ NEU: NUR DIESER DIV (KEIN <textarea>) -->
+    <div id="codeEditor" style="height: 300px; border: 1px solid #ccc; border-radius: 6px;"></div>
+  
+    <button id="saveEditBtn" style="margin-top: 1rem;">✅ Speichern</button>
+  </div>
+  
+  
+  <div class="modal" id="designManagerModal">
+    <div class="modal-header">
+      <h2>🎨 Design-Manager</h2>
+      <button class="close-btn" onclick="toggleDesignManager()">✖</button>
+    </div>
+    <div>
+      <div id="newDesignEditor" style="height: 250px; border: 1px solid #ccc; border-radius: 6px;"></div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
+        <label>🎨 Hintergrundfarbe:
+          <input type="color" id="bgColorPicker" value="#f4f4f5">
+        </label>
+        <label>📝 Textfarbe:
+          <input type="color" id="textColorPicker" value="#1a1a1a">
+        </label>
+        <label>🔵 Akzent:
+          <input type="color" id="accentColorPicker" value="#4f46e5">
+        </label>
+      </div>
+      
+      <input type="text" id="designName" placeholder="📛 Name des Designs" style="width:100%; margin-top:0.5rem;">
+      <button onclick="saveNewDesign()" style="margin-top:0.5rem;">💾 Design speichern</button>
+    </div>
+    <hr>
+    <div id="savedDesignsList" style="max-height: 300px; overflow-y: auto; margin-top: 1rem; padding-right: 5px;"></div>
+
+  </div>
+  
+
+  <script >
+  // 🆕 Benutzerdefiniertes CSS beim Laden wiederherstellen
+document.addEventListener("DOMContentLoaded", function () {
+  const savedCss = localStorage.getItem('customCSS');
+  if (savedCss) {
+    let styleEl = document.getElementById('customStyle');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'customStyle';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = savedCss;
+  }
+
+});
+let designEditor = null;
+
+function toggleDesignManager() {
+  const modal = document.getElementById('designManagerModal');
+  modal.classList.toggle('active');
+
+  renderDesignList();
+
+  setTimeout(() => {
+    if (!designEditor) {
+      designEditor = CodeMirror(document.getElementById('newDesignEditor'), {
+        value: '',
+        mode: "css",
+        theme: darkMode ? "darcula" : "default",
+        lineNumbers: true,
+        lineWrapping: true
+      });
+
+      // Live-Vorschau
+      designEditor.on("change", () => {
+        const css = designEditor.getValue();
+        document.getElementById('liveCssOutput').textContent = css;
+        liveApplyCss(css);
+      });
+    }
+  }, 50); // ⏱️ WICHTIG! Timeout, damit DOM aufgebaut ist
+}
+
+
+function saveNewDesign() {
+  const name = document.getElementById('designName').value.trim();
+  const css = designEditor ? designEditor.getValue() : '';
+  const bg = document.getElementById('bgColorPicker').value;
+  const fg = document.getElementById('textColorPicker').value;
+  const accent = document.getElementById('accentColorPicker').value;
+
+  const varCSS = `
+:root {
+  --bg: ${bg};
+  --fg: ${fg};
+  --accent: ${accent};
+}
+`;
+
+  const finalCss = varCSS + '\n\n' + css;
+
+  if (!name || !css) return alert("Bitte Name und CSS eingeben!");
+
+  const allDesigns = JSON.parse(localStorage.getItem('savedDesigns') || '[]');
+  const newList = allDesigns.filter(d => d.name !== name);
+  newList.push({ name, css: finalCss });
+
+  localStorage.setItem('savedDesigns', JSON.stringify(newList));
+  alert("✅ Design gespeichert!");
+  renderDesignList();
+}
+
+
+function renderDesignList() {
+  const list = JSON.parse(localStorage.getItem('savedDesigns') || '[]');
+  const container = document.getElementById('savedDesignsList');
+  container.innerHTML = '';
+
+  if (list.length === 0) {
+    container.innerHTML = '<p>Keine Designs gespeichert.</p>';
+    return;
+  }
+
+  list.forEach((design, i) => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <strong>${design.name}</strong>
+      <div style="margin-top:0.5rem;">
+        <button onclick="applyDesign(${i})">🎯 Anwenden</button>
+        <button onclick="editDesign(${i})">✏️ Bearbeiten</button>
+        <button onclick="deleteDesign(${i})" style="background:crimson;">❌ Löschen</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function applyDesign(index) {
+  const all = JSON.parse(localStorage.getItem('savedDesigns') || '[]');
+  const css = all[index].css;
+
+  // CSS anwenden
+  let styleEl = document.getElementById('customStyle');
+
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'customStyle';
+    document.head.appendChild(styleEl);
+  }
+
+  styleEl.textContent = css;
+
+  // Auch im localStorage speichern, damit es nach dem Neuladen bleibt
+  localStorage.setItem('customCSS', css);
+// 🆕 Theme umstellen
+if (cmInstance) {
+  cmInstance.setOption("theme", darkMode ? "darcula" : "default");
+}
+updatePrismTheme(); // ⬅️ Funktion kommt gleich
+
+  // Meldung anzeigen
+  alert(`🎨 Design "${all[index].name}" wurde angewendet!`);
+}
+
+
+//function editDesign(index) {
+//  const all = JSON.parse(localStorage.getItem('savedDesigns') || '[]');
+//  const { name, css } = all[index];
+//
+//  document.getElementById('designName').value = name;
+//  document.getElementById('newDesignText').value = css;
+//
+// Farben extrahieren (wenn vorhanden)
+//const matchBg = css.match(/--bg:\s*(#[a-f0-9]{3,6})/i);
+//const matchFg = css.match(/--fg:\s*(#[a-f0-9]{3,6})/i);
+//const matchAccent = css.match(/--accent:\s*(#[a-f0-9]{3,6})/i);
+//
+//if (matchBg) document.getElementById('bgColorPicker').value = matchBg[1];
+//if (matchFg) document.getElementById('textColorPicker').value = matchFg[1];
+//if (matchAccent) document.getElementById('accentColorPicker').value = matchAccent[1];
+//
+//
+//  alert("Design zum Bearbeiten geladen. Beim Speichern wird es überschrieben.");
+//}
+
+function editDesign(index) {
+  const all = JSON.parse(localStorage.getItem('savedDesigns') || '[]');
+  const { name, css } = all[index];
+
+  document.getElementById('designName').value = name;
+
+  if (!designEditor) {
+    setTimeout(() => {
+      if (designEditor) {
+        designEditor.setValue(css);
+        liveApplyCss(css);
+      }
+    }, 100);
+  } else {
+    designEditor.setValue(css);
+    liveApplyCss(css);
+  }
+
+  alert("✏️ Design geladen. Beim Speichern wird es überschrieben.");
+}
+
+
+
+function deleteDesign(index) {
+  if (!confirm("❌ Design wirklich löschen?")) return;
+
+  const all = JSON.parse(localStorage.getItem('savedDesigns') || '[]');
+  all.splice(index, 1);
+  localStorage.setItem('savedDesigns', JSON.stringify(all));
+  alert("🗑️ Design gelöscht!");
+  renderDesignList(); // Liste aktualisieren
+}
+
+
+
+
+function toggleNotesModal() {
+  document.getElementById('notesModal').classList.toggle('active');
+}
+
+let timerInterval;
+let totalSeconds = 0;
+
+function toggleTimerModal(show = false) {
+  const modal = document.getElementById('timerModal');
+  modal.classList.toggle('active', show);
+}
+
+function startTimer() {
+  if (timerInterval) return;
+  timerInterval = setInterval(() => {
+    totalSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  // Optional: Header ausblenden bei Stopp
+  //document.getElementById('headerTimer').style.display = 'none';
+}
+
+
+function resetTimer() {
+  stopTimer();
+  totalSeconds = 0;
+  updateTimerDisplay();
+  document.getElementById('headerTimer').style.display = 'none';
+}
+
+
+function updateTimerDisplay() {
+  const mins = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+  const secs = (totalSeconds % 60).toString().padStart(2, '0');
+  const formatted = `${mins}:${secs}`;
+  document.getElementById('timerDisplay').textContent = formatted;
+
+  // Zeige auch in der oberen Leiste
+  const headerTimer = document.getElementById('headerTimer');
+  const headerDisplay = document.getElementById('headerTimerDisplay');
+  headerDisplay.textContent = formatted;
+  if (!headerTimer.style.display || headerTimer.style.display === 'none') {
+    headerTimer.style.display = 'inline-block';
+  }
+}
+
+function toggleCalendarModal(show = false) {
+  const modal = document.getElementById('calendarModal');
+  modal.classList.toggle('active', show);
+
+  if (show) {
+    const dateInput = document.getElementById('calendarDate');
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.value = today;
+    loadCalendarNote();
+  }
+}
+
+function saveCalendarNote() {
+  const date = document.getElementById('calendarDate').value;
+  const note = document.getElementById('calendarNote').value;
+  localStorage.setItem(`calendarNote_${date}`, note);
+  alert("✅ Notiz gespeichert!");
+}
+
+function loadCalendarNote() {
+  const date = document.getElementById('calendarDate').value;
+  const note = localStorage.getItem(`calendarNote_${date}`) || '';
+  document.getElementById('calendarNote').value = note;
+}
+
+document.getElementById('calendarDate').addEventListener('change', loadCalendarNote);
+
+
+
+
+
+
+function toggleEditModal(show = false) {
+  const modal = document.getElementById('editModal');
+  if (show) {
+    modal.classList.add('active');
+  } else {
+    modal.classList.remove('active');
+  }
+}
+
+
+function saveNotes() {
+  const text = document.getElementById('notesArea').value;
+  localStorage.setItem('userNotes', text);
+  alert("Notizen gespeichert!");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const savedNotes = localStorage.getItem('userNotes');
+  if (savedNotes) {
+    document.getElementById('notesArea').value = savedNotes;
+  }
+  
+});
+
+function openSingleFile(pageIdx, fileIdx) {
+  const file = pages[pageIdx].files[fileIdx];
+  document.getElementById('previewFrame').srcdoc = file.content;
+  togglePreview(true);
+}
+
+function downloadFile(pageIdx, fileIdx) {
+  const file = pages[pageIdx].files[fileIdx];
+  const blob = new Blob([file.content], { type: detectMimeType(file.name) });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = file.name;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function openInNewTab(pageIdx, fileIdx) {
+  const file = pages[pageIdx].files[fileIdx];
+  const blob = new Blob([file.content], { type: detectMimeType(file.name) });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function detectMimeType(filename) {
+  if (filename.endsWith('.html')) return 'text/html';
+  if (filename.endsWith('.js')) return 'text/javascript';
+  if (filename.endsWith('.css')) return 'text/css';
+  if (filename.endsWith('.json')) return 'application/json';
+  if (filename.endsWith('.png')) return 'image/png';
+  if (filename.endsWith('.jpg') || filename.endsWith('.jpeg')) return 'image/jpeg';
+  if (filename.endsWith('.pdf')) return 'application/pdf';
+  return 'text/plain';
+}
+
+
+
+
+function showFileList(pageIdx) {
+  const page = pages[pageIdx];
+  const fileList = document.getElementById('fileListContent');
+  fileList.innerHTML = '';
+  page.files.forEach((file, idx) => {
+    const li = document.createElement('li');
+    li.style.padding = "0.5rem 0";
+    // li.style.display = "flex";                     //Brauch ich nicht mehr
+    // li.style.justifyContent = "space-between";     //Brauch ich vielleicht nicht mehr
+    li.innerHTML = `
+      <span>${file.name}</span>
+      <div style="display: flex; gap: 0.5rem;">
+        <button onclick="openSingleFile(${pageIdx}, ${idx})">📂 Öffnen</button>
+        <button onclick="downloadFile(${pageIdx}, ${idx})">⬇️ Download</button>
+        <button onclick="openInNewTab(${pageIdx}, ${idx})">🔗 Neu Tab</button>
+      </div>
+    `;
+    fileList.appendChild(li);
+  });
+  toggleFileList(true);
+}
+
+function toggleFileList(show = false) {
+  const modal = document.getElementById('fileListModal');
+  if (show) {
+    modal.classList.add('active');
+  } else {
+    modal.classList.remove('active');
+  }
+}
+
+function downloadBackup() {
+  const pagesData = localStorage.getItem('pages') || '[]';
+  const designsData = localStorage.getItem('savedDesigns') || '[]';
+  const customCss = localStorage.getItem('customCSS') || '';
+  const notes = localStorage.getItem('userNotes') || '';
+
+  // NEU: Alle Kalendernotizen aus localStorage extrahieren
+  const calendarNotes = {};
+  for (let key in localStorage) {
+    if (key.startsWith('calendarNote_')) {
+      calendarNotes[key] = localStorage.getItem(key);
+    }
+  }
+
+  const backup = {
+    pages: JSON.parse(pagesData),
+    designs: JSON.parse(designsData),
+    customCSS: customCss,
+    userNotes: notes,
+    calendarNotes // NEU hinzugefügt
+  };
+
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  const date = new Date();
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const filename = `seiten-backup_${yyyy}-${mm}-${dd}.json`;
+
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(link.href);
+
+  alert("✅ Backup wurde heruntergeladen!");
+}
+
+
+
+
+function uploadBackup() {
+  const input = document.getElementById('backupInput');
+  const file = input.files[0];
+
+  if (!file) {
+    alert("⚠️ Bitte wähle eine Backup-Datei aus (.json).");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function () {
+    try {
+      const parsed = JSON.parse(reader.result);
+
+      if (!parsed.pages || !Array.isArray(parsed.pages)) {
+        throw new Error("❌ Ungültiges Backup-Format (Seiten fehlen).");
+      }
+
+      if (!confirm("❓ Bestehende Seiten, Designs, Notizen usw. werden überschrieben. Fortfahren?")) return;
+
+      // Seiten wiederherstellen + fehlende Felder absichern
+pages = parsed.pages.map(page => {
+  page.files = page.files.map(f => {
+    if (f.note === undefined) f.note = '';
+    return f;
+  });
+  return page;
+});
+
+
+      savePages();
+      renderPages();
+
+      // Designs
+      if (parsed.designs && Array.isArray(parsed.designs)) {
+        localStorage.setItem('savedDesigns', JSON.stringify(parsed.designs));
+      }
+
+      // Custom CSS
+      if (parsed.customCSS !== undefined) {
+        localStorage.setItem('customCSS', parsed.customCSS);
+
+        let styleEl = document.getElementById('customStyle');
+        if (!styleEl) {
+          styleEl = document.createElement('style');
+          styleEl.id = 'customStyle';
+          document.head.appendChild(styleEl);
+        }
+        styleEl.textContent = parsed.customCSS;
+      }
+
+      // Notizen
+      if (parsed.userNotes !== undefined) {
+        localStorage.setItem('userNotes', parsed.userNotes);
+        const notesArea = document.getElementById('notesArea');
+        if (notesArea) notesArea.value = parsed.userNotes;
+      }
+      // Kalendernotizen wiederherstellen
+if (parsed.calendarNotes && typeof parsed.calendarNotes === 'object') {
+  for (let key in parsed.calendarNotes) {
+    if (key.startsWith('calendarNote_')) {
+      localStorage.setItem(key, parsed.calendarNotes[key]);
+    }
+  }
+}
+
+
+      alert("✅ Backup erfolgreich geladen!");
+    } catch (e) {
+      alert("❌ Fehler beim Laden des Backups:\n" + e.message);
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+
+function deleteEverything() {
+  if (!confirm("⚠️ Bist du sicher, dass du wirklich ALLES löschen willst?\nDas betrifft Seiten, Designs, Notizen, Musik-Einstellungen, CSS – ALLES.")) {
+    return;
+  }
+
+  localStorage.clear();
+  alert("🧨 Alle Daten im LocalStorage wurden gelöscht!");
+
+  // Seite neuladen, um frischen Zustand zu haben
+  location.reload();
+}
+
+function toggleGameSelectorModal(show = false) {
+  const modal = document.getElementById('gameSelectorModal');
+  modal.classList.toggle('active', show);
+}
+
+
+//function startTicTacToe() {
+//  alert("Tic-Tac-Toe wird bald verfügbar!");
+//}
+
+//function startMemoryGame() {
+//  alert("Memory wird bald verfügbar!");
+//}
+
+//function startHangman() {
+//  alert("Hangman wird bald verfügbar!");
+//}
+
+function toggleTicTacToeModal(show = false) {
+  const modal = document.getElementById('ticTacToeModal');
+  modal.classList.toggle('active', show);
+  if (show) initTicTacToe();
+}
+
+let currentPlayer = 'X';
+let boardState = Array(9).fill('');
+
+function initTicTacToe() {
+  const board = document.getElementById('ticBoard');
+  board.innerHTML = '';
+  boardState = Array(9).fill('');
+  currentPlayer = 'X';
+  document.getElementById('ticStatus').textContent = `Spieler ${currentPlayer} ist dran`;
+
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement('div');
+    cell.textContent = '';
+    cell.style.width = '80px';
+    cell.style.height = '80px';
+    cell.style.fontSize = '2rem';
+    cell.style.display = 'flex';
+    cell.style.alignItems = 'center';
+    cell.style.justifyContent = 'center';
+    cell.style.background = 'var(--card)';
+    cell.style.border = '1px solid #ccc';
+    cell.style.cursor = 'pointer';
+    cell.dataset.index = i;
+
+    cell.onclick = () => handleTicClick(i, cell);
+    board.appendChild(cell);
+  }
+}
+
+function handleTicClick(index, cell) {
+  if (boardState[index] !== '') return;
+
+  boardState[index] = currentPlayer;
+  cell.textContent = currentPlayer;
+
+  if (checkTicWin(currentPlayer)) {
+    document.getElementById('ticStatus').textContent = `🎉 Spieler ${currentPlayer} gewinnt!`;
+    disableBoard();
+    return;
+  }
+
+  if (!boardState.includes('')) {
+    document.getElementById('ticStatus').textContent = "⚖️ Unentschieden!";
+    return;
+  }
+
+  currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+  document.getElementById('ticStatus').textContent = `Spieler ${currentPlayer} ist dran`;
+}
+
+function checkTicWin(player) {
+  const wins = [
+    [0,1,2], [3,4,5], [6,7,8], // horizontal
+    [0,3,6], [1,4,7], [2,5,8], // vertikal
+    [0,4,8], [2,4,6]           // diagonal
+  ];
+
+  return wins.some(combo => combo.every(i => boardState[i] === player));
+}
+
+function disableBoard() {
+  const cells = document.querySelectorAll('#ticBoard div');
+  cells.forEach(cell => cell.style.pointerEvents = 'none');
+}
+
+function resetTicTacToe() {
+  toggleTicTacToeModal(true); // neu starten
+}
+
+
+function toggleMemoryModal(show = false) {
+  const modal = document.getElementById('memoryModal');
+  modal.classList.toggle('active', show);
+  if (show) startMemoryGame();
+}
+
+let memoryValues = [];
+let memoryFlipped = [];
+let lockBoard = false;
+
+function startMemoryGame() {
+  const board = document.getElementById('memoryBoard');
+  const status = document.getElementById('memoryStatus');
+  board.innerHTML = '';
+  memoryValues = [];
+  memoryFlipped = [];
+  lockBoard = false;
+  status.textContent = '';
+
+  // Kartenpaare (z. B. A-H → 8 Paare)
+  const pairs = [...'ABCDEFGH'];
+  const cards = [...pairs, ...pairs].sort(() => 0.5 - Math.random());
+
+  cards.forEach((char, idx) => {
+    const card = document.createElement('div');
+    card.className = 'memoryCard';
+    card.dataset.value = char;
+    card.dataset.index = idx;
+    card.style.width = '80px';
+    card.style.height = '80px';
+    card.style.fontSize = '2rem';
+    card.style.background = '#999';
+    card.style.color = '#999';
+    card.style.border = '2px solid #ccc';
+    card.style.display = 'flex';
+    card.style.alignItems = 'center';
+    card.style.justifyContent = 'center';
+    card.style.cursor = 'pointer';
+    card.textContent = '■';
+
+    card.onclick = () => flipMemoryCard(card);
+
+    memoryValues.push(char);
+    board.appendChild(card);
+  });
+}
+
+function flipMemoryCard(card) {
+  if (lockBoard) return;
+  if (memoryFlipped.includes(card) || card.classList.contains('matched')) return;
+
+  card.textContent = card.dataset.value;
+  card.style.color = 'black';
+  memoryFlipped.push(card);
+
+  if (memoryFlipped.length === 2) {
+    const [a, b] = memoryFlipped;
+
+    if (a.dataset.value === b.dataset.value) {
+      a.classList.add('matched');
+      b.classList.add('matched');
+      memoryFlipped = [];
+
+      if (document.querySelectorAll('.memoryCard.matched').length === 16) {
+        document.getElementById('memoryStatus').textContent = '🎉 Alle Paare gefunden!';
+      }
+    } else {
+      lockBoard = true;
+      setTimeout(() => {
+        a.textContent = '■';
+        b.textContent = '■';
+        a.style.color = '#999';
+        b.style.color = '#999';
+        memoryFlipped = [];
+        lockBoard = false;
+      }, 1000);
+    }
+  }
+}
+
+function toggleHangmanModal(show = false) {
+  const modal = document.getElementById('hangmanModal');
+  modal.classList.toggle('active', show);
+  if (show) startHangman();
+}
+
+const hangmanWords = [
+  'KALENDER', 'EDITOR', 'NOTEBOOK', 'PROGRAMM', 'SPEICHERN', 'WERKZEUGE', 'LOKAL', 'MODAL',
+  'BENUTZER', 'PASSWORT', 'DATENSCHUTZ', 'EINSTELLUNG', 'SICHERHEIT', 'DATENBANK', 'VERBINDUNG',
+  'FARBPALETTE', 'FENSTER', 'SEITE', 'SEITENNAME', 'DATEINAME', 'ORDNER', 'DATEIEN', 'IMPORTIEREN',
+  'EXPORTIEREN', 'ERINNERUNG', 'NOTIZEN', 'HINTERGRUND', 'VORDERGRUND', 'SCHALTFLAECHE',
+  'NAVIGATION', 'LESEZEICHEN', 'FUNKTION', 'KATEGORIE', 'LISTE', 'SUCHFELD', 'TASTATUR',
+  'TIMER', 'ZEITSCHALTUNG', 'UHRZEIT', 'ZEITFENSTER', 'BENACHRICHTIGUNG', 'MELDUNG',
+  'VORSCHAU', 'TEXTFELD', 'EINGABE', 'AUSGABE', 'INHALT', 'ABSATZ', 'ÜBERSCHRIFT', 'TABELLE',
+  'BILDSCHIRM', 'ANSICHT', 'KOPFZEILE', 'FUSSZEILE', 'RAHMEN', 'STRUKTUR', 'ANORDNUNG',
+  'SCHRIFTART', 'FETTDRUCK', 'KURSIV', 'UNTERSTRICHEN', 'MARKIERUNG', 'HERVORHEBUNG',
+  'LADEN', 'LOESCHEN', 'UMBENENNEN', 'ANLEGEN', 'SPEICHERPLATZ', 'VERSION', 'SICHERN',
+  'WIEDERHERSTELLUNG', 'ZURUECK', 'VORWAERTS', 'BEARBEITEN', 'VERLAUF', 'NEULADEN',
+  'SPEICHERORT', 'OBERFLAECHE', 'BILD', 'SYMBOL', 'SYMBOLLEISTE', 'TOOLBOX', 'WERKZEUG',
+  'FELD', 'MARKIEREN', 'AUSWAEHLEN', 'BEFEHL', 'EINFUEGEN', 'AUSSCHNEIDEN', 'KOPIEREN',
+  'VERKNUEPFUNG', 'DOKUMENT', 'BESCHREIBUNG', 'INFORMATION', 'HILFE', 'ASSISTENT',
+  'DRUCKEN', 'VORLAGE', 'ENTWURF', 'PROJEKT', 'PLANUNG', 'AUFGABE', 'KONTROLLE', 'ZIEL',
+  'VERGLEICH', 'VERLAUF', 'FEHLER', 'HINWEIS', 'WARNUNG', 'MELDUNG', 'FRAGE', 'ANTWORT',
+  'ABBRECHEN', 'BESTAETIGEN', 'LADEZEIT', 'WARTUNG', 'BERECHNUNG', 'STATISTIK', 'ERGEBNIS',
+  'PROZENT', 'DURCHSCHNITT', 'ZAHL', 'GRENZWERT', 'FILTER', 'SORTIEREN', 'GRUPPIEREN',
+  'ANZEIGE', 'VERSTECKEN', 'SICHTBAR', 'AKTIV', 'PASSIV', 'AUSGEWAEHLT', 'ANGEPASST',
+  'OPTIONEN', 'FESTLEGEN', 'EINSCHALTEN', 'AUSSCHALTEN', 'EINFACHE', 'ERWEITERTE',
+  'SPRACHE', 'DEUTSCH', 'BESCHRAENKUNG', 'ZUGRIFF', 'BILDUNG', 'KARTE', 'LANDKARTE',
+  'TIERWELT', 'WETTER', 'JAHRESZEIT', 'FRUEHLING', 'SOMMER', 'HERBST', 'WINTER',
+  'WOCHENTAG', 'MONTAG', 'DIENSTAG', 'MITTWOCH', 'DONNERSTAG', 'FREITAG', 'SAMSTAG', 'SONNTAG',
+  'MONAT', 'JANUAR', 'FEBRUAR', 'MAERZ', 'APRIL', 'MAI', 'JUNI', 'JULI', 'AUGUST', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DEZEMBER',
+  'DATUM', 'JAHR', 'ZEITLEISTE', 'BILDERGALERIE', 'TAGESPLAN', 'WOCHENPLAN', 'ZIELSETZUNG',
+  'ZUFALL', 'SPIEL', 'PUNKTE', 'GEWINN', 'NIEDERLAGE', 'START', 'ENDE', 'NEUSTART'
+];
+
+
+let hangmanTarget = '';
+let hangmanGuessed = [];
+let hangmanFails = 0;
+const maxHangmanFails = 10;
+
+
+function startHangman() {
+  hangmanTarget = hangmanWords[Math.floor(Math.random() * hangmanWords.length)];
+  hangmanGuessed = [];
+  hangmanFails = 0;
+
+  renderHangman();
+  renderLetters();
+  document.getElementById('hangmanStatus').textContent = '';
+  document.getElementById('hangmanStatus').textContent = `❌ Fehler: ${hangmanFails} von ${maxHangmanFails}`;
+
+}
+
+function renderHangman() {
+  const display = hangmanTarget.split('').map(char =>
+    hangmanGuessed.includes(char) ? char : '_'
+  ).join(' ');
+
+  document.getElementById('hangmanWord').textContent = display;
+}
+
+function renderLetters() {
+  const container = document.getElementById('hangmanLetters');
+  container.innerHTML = '';
+
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('').forEach(letter => {
+    const btn = document.createElement('button');
+    btn.textContent = letter;
+    btn.disabled = hangmanGuessed.includes(letter);
+    btn.style.minWidth = '2.2rem';
+    btn.style.fontWeight = 'bold';
+    btn.onclick = () => guessHangmanLetter(letter);
+    container.appendChild(btn);
+  });
+}
+
+function guessHangmanLetter(letter) {
+  hangmanGuessed.push(letter);
+
+  if (hangmanTarget.includes(letter)) {
+    renderHangman();
+    if (hangmanTarget.split('').every(c => hangmanGuessed.includes(c))) {
+      document.getElementById('hangmanStatus').textContent = `🎉 Gewonnen! Das Wort war: ${hangmanTarget}`;
+      disableAllHangmanButtons();
+    } else {
+      document.getElementById('hangmanStatus').textContent = `✅ Richtig – Fehler: ${hangmanFails} von ${maxHangmanFails}`;
+    }
+  } else {
+    hangmanFails++;
+    renderHangman(); // ← ⬅ Fehleranzeige aktualisieren
+
+    if (hangmanFails >= maxHangmanFails) {
+      document.getElementById('hangmanStatus').textContent = `💀 Verloren! Das Wort war: ${hangmanTarget}`;
+      revealHangmanWord();
+      disableAllHangmanButtons();
+    } else {
+      document.getElementById('hangmanStatus').textContent = `❌ Fehler: ${hangmanFails} von ${maxHangmanFails}`;
+    }
+  }
+
+  renderLetters();
+}
+
+
+
+function disableAllHangmanButtons() {
+  document.querySelectorAll('#hangmanLetters button').forEach(btn => btn.disabled = true);
+}
+
+function revealHangmanWord() {
+  document.getElementById('hangmanWord').textContent = hangmanTarget.split('').join(' ');
+}
+
+// 🎹 Tastatureingabe für Hangman aktivieren
+document.addEventListener("keydown", (e) => {
+  const letter = e.key.toUpperCase();
+  if (!/^[A-ZÄÖÜ]$/.test(letter)) return; // Nur Buchstaben A-Z & Umlaute
+  if (!document.getElementById('hangmanModal')?.classList.contains('active')) return;
+  if (hangmanGuessed.includes(letter)) return;
+  guessHangmanLetter(letter);
+});
+
+// Code erkennen
+const konamiCode = [
+  "ArrowUp", "ArrowUp",
+  "ArrowDown", "ArrowDown",
+  "ArrowLeft", "ArrowRight",
+  "ArrowLeft", "ArrowRight",
+  "b", "a"
+];
+
+let konamiBuffer = [];
+
+document.addEventListener("keydown", (e) => {
+  konamiBuffer.push(e.key);
+  if (konamiBuffer.length > konamiCode.length) {
+    konamiBuffer.shift(); // Ältestes entfernen
+  }
+
+  if (konamiBuffer.join(',') === konamiCode.join(',')) {
+    activateRainbowMode();
+    konamiBuffer = []; // zurücksetzen
+  }
+});
+
+function openRandomGenerator() {
+  const number = Math.floor(Math.random() * 100) + 1;
+  alert(`🎲 Zufallszahl: ${number}`);
+}
+
+function toggleDiceGameModal(show = false) {
+  document.getElementById('diceGameModal').classList.toggle('active', show);
+}
+
+function rollDice() {
+  const dice = document.getElementById('diceResult');
+
+  // 1. Animation hinzufügen
+  dice.classList.remove('shake'); // Falls vorher noch aktiv
+  void dice.offsetWidth;          // Trick zum Neustarten der Animation
+  dice.classList.add('shake');
+
+  // 2. Würfelzahl anzeigen nach kurzem Delay
+  setTimeout(() => {
+    const roll = Math.floor(Math.random() * 6) + 1;
+    dice.textContent = `🎲 ${roll}`;
+  }, 200); // Zahl erscheint leicht verzögert
+}
+
+
+
+
+
+
+
+
+
+function activateRainbowMode() {
+  const enabled = document.body.classList.toggle('rainbow-mode');
+  alert(enabled ? "🌈 Regenbogen-Modus aktiviert!" : "🧼 Regenbogen-Modus deaktiviert!");
+}
+
+let debugMode = false;
+
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey && e.key.toLowerCase() === "x") {
+    toggleDebugMode();
+  }
+});
+
+function toggleDebugMode() {
+  debugMode = !debugMode;
+  document.title = debugMode ? "Hauptseite – Debugmode" : "Hauptseite – Seitenmanager";
+
+  if (debugMode) {
+    renderDebugButtons();
+  } else {
+    removeDebugButtons();
+  }
+}
+
+document.addEventListener("keydown", function (e) {
+  // Notfall: STRG + SHIFT + R → Reset Design
+  if (e.ctrlKey && e.shiftKey && e.code === "KeyR") {
+    if (confirm("🚨 Notfall-Reset aktivieren? Design zurücksetzen auf Standard?")) {
+      localStorage.removeItem("customCSS");
+
+      // Style-Element entfernen (falls vorhanden)
+      const styleEl = document.getElementById("customStyle");
+      if (styleEl) styleEl.remove();
+
+      alert("🎨 Design wurde zurückgesetzt. Seite wird neu geladen.");
+      location.reload(); // Seite neu laden für sicheren Reset
+    }
+  }
+ 
+//  document.addEventListener("keydown", function (e) {
+//  // Einfache Notfalltaste: Nur "Z" drücken
+//  if (e.key === "z" || e.key === "Z") {
+//    if (confirm("🚨 Entwickler-Reset aktivieren? Aktuelles Design entfernen?")) {
+//      localStorage.removeItem("customCSS");
+//
+//      const styleEl = document.getElementById("customStyle");
+//      if (styleEl) styleEl.remove();
+//
+//      alert("🎨 Design zurückgesetzt. Seite wird neu geladen.");
+//      location.reload();
+//    }
+//  }
+//});
+//
+});
+
+
+
+
+  </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const themeLink = document.getElementById("prism-theme");
+      const updateTheme = () => {
+        if (document.body.classList.contains("dark")) {
+          themeLink.href = "https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css";
+        } else {
+          themeLink.href = "https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css";
+        }
+      };
+      updateTheme();
+      new MutationObserver(updateTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    function changeSelfColor() {
+  const btn = document.getElementById('colorToggleBtn');
+  const colors = [
+    { bg: '#e74c3c', text: '#fff' },
+    { bg: '#f1c40f', text: '#000' },
+    { bg: '#2ecc71', text: '#fff' },
+    { bg: '#3498db', text: '#fff' },
+    { bg: '#9b59b6', text: '#fff' },
+    { bg: '#1abc9c', text: '#000' },
+    { bg: '#ecf0f1', text: '#000' }
+  ];
+
+  // Aktuelle Hintergrundfarbe ermitteln
+  const currentBg = btn.style.backgroundColor;
+
+  let next;
+  do {
+    next = colors[Math.floor(Math.random() * colors.length)];
+  } while (`rgb(${hexToRgb(next.bg)})` === currentBg); // vermeidet gleiche Farbe
+
+  btn.style.backgroundColor = next.bg;
+  btn.style.color = next.text;
+}
+
+// HEX zu RGB-Konvertierung (weil Browser intern RGB nutzt)
+function hexToRgb(hex) {
+  hex = hex.replace('#', '');
+  if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+  const bigint = parseInt(hex, 16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return `${r}, ${g}, ${b}`;
+}
+
+let runawayActive = false;
+
+function toggleRunawayMode() {
+  runawayActive = !runawayActive;
+  const allButtons = document.querySelectorAll('button');
+
+  allButtons.forEach(btn => {
+    if (btn.id !== 'runawayBtn') {
+      if (runawayActive) {
+        btn.addEventListener('mousemove', evadeMouse);
+      } else {
+        btn.removeEventListener('mousemove', evadeMouse);
+        btn.style.transform = '';
+        btn.style.transition = '';
+      }
+    }
+  });
+
+  alert(runawayActive ? "🏃 Alle Tasten laufen jetzt weg!" : "✅ Weglauf-Modus deaktiviert.");
+}
+
+function evadeMouse(event) {
+  const btn = event.target;
+  const rect = btn.getBoundingClientRect();
+  const mouseX = event.clientX;
+  const mouseY = event.clientY;
+
+  // Berechne zufällige Richtung
+  const offsetX = (Math.random() - 0.5) * 300;
+  const offsetY = (Math.random() - 0.5) * 200;
+
+  // CSS-Anpassung
+  btn.style.transition = 'transform 0.3s ease';
+  btn.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+}
+
+
+let gravityActive = false;
+let originalPositions = new Map();
+
+function applyGravity() {
+  const buttons = document.querySelectorAll('button');
+
+  if (!gravityActive) {
+    // Schwerkraft aktivieren
+    buttons.forEach(btn => {
+      if (btn.id !== 'gravityBtn' && btn.id !== 'runawayBtn') {
+        const rect = btn.getBoundingClientRect();
+        originalPositions.set(btn, {
+          top: rect.top + window.scrollY,
+          left: rect.left + window.scrollX,
+          width: btn.offsetWidth,
+          height: btn.offsetHeight
+        });
+
+        btn.style.position = 'absolute';
+        btn.style.left = `${rect.left}px`;
+        btn.style.top = `${rect.top}px`;
+        btn.style.width = `${btn.offsetWidth}px`;
+        btn.style.transition = 'top 1s ease-out';
+        
+        setTimeout(() => {
+          btn.style.top = '150vh';
+        }, 50);
+      }
+    });
+
+    gravityActive = true;
+    alert("🪂 Tasten sind gefallen!");
+  } else {
+    // Schwerkraft deaktivieren, alles zurücksetzen
+    buttons.forEach(btn => {
+      if (btn.id !== 'gravityBtn' && btn.id !== 'runawayBtn') {
+        const original = originalPositions.get(btn);
+        if (original) {
+          btn.style.top = `${original.top}px`;
+          btn.style.left = `${original.left}px`;
+          btn.style.width = `${original.width}px`;
+          btn.style.position = 'absolute';
+          btn.style.transition = 'top 0.8s ease-in';
+
+          // Nach der Animation zurücksetzen auf normalen Flow
+          setTimeout(() => {
+            btn.style.position = '';
+            btn.style.top = '';
+            btn.style.left = '';
+            btn.style.width = '';
+            btn.style.transition = '';
+          }, 1000);
+        }
+      }
+    });
+
+    gravityActive = false;
+    alert("🔁 Tasten sind zurück an Ort und Stelle.");
+  }
+}
+
+//function changeSelfColor() {
+//  const root = document.documentElement;
+//  const randomColor = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+
+//  root.style.setProperty('--accent', randomColor());
+//  root.style.setProperty('--accent-light', randomColor());
+//}
+
+
+function toggleUpsideDown() {
+  // Seite drehen (Nur Knopf drehen)
+  //document.body.classList.toggle('upside-down');
+
+  // Button separat animieren
+  const button = document.querySelector('button[onclick="toggleUpsideDown()"]');
+  button.classList.remove('spin-once');         // evtl. alte Animation entfernen
+  void button.offsetWidth;                      // Reflow → erlaubt erneute Animation
+  button.classList.add('spin-once');
+}
+
+//--Fehler: Folgender Code hat dazu geführt das Die 💤
+//nur ganz unten in der seite angezeigt wurden, keine animation hatten
+//und noch dazu sich nicht bewegten, Ich bin erstmal zu faul das zu beheben---
+
+//let zPressCounter = 0;
+//let zEffectCooldown = false;
+//
+//document.addEventListener("keydown", (e) => {
+//  if (e.key.toLowerCase() === "z") {
+//    zPressCounter++;
+//
+//    if (zPressCounter >= 5 && !zEffectCooldown) {
+//      zPressCounter = 0;
+//      zEffectCooldown = true;
+//      triggerZzzEffect();
+//
+//      setTimeout(() => {
+//        zEffectCooldown = false;
+//      }, 6000); // Sperre weitere Effekte für 6s
+//    }
+//  }
+//});
+//
+//function triggerZzzEffect() {
+//  const amount = 25;
+//
+//  for (let i = 0; i < amount; i++) {
+//    const z = document.createElement("div");
+//    z.textContent = "💤";
+//    z.className = "floating-z";
+//
+//    z.style.left = `${Math.random() * 100}vw`;
+//    z.style.fontSize = `${1.5 + Math.random() * 1.5}rem`;
+//    z.style.animationDelay = `${Math.random() * 0.5}s`;
+//    z.style.transform = `rotate(${Math.random() * 10 - 5}deg)`;
+//
+//    document.body.appendChild(z);
+//
+//    setTimeout(() => {
+//      z.remove();
+//    }, 5500); // nach Animation automatisch entfernen
+//  }
+//}
+//
+
+
+
+
+
+//
+
+//renderPages ist meines Wissens die wichtigste Sache in dem Code.
+renderPages(); // falls du es noch nicht aufgerufen hast
+//Ich habe render Pages insgesamt 3* mal gelöscht ausversehen, jedes mal stunden meiner zeit verschwendet um das Problem zu finden warum Seiten plötzlich nicht mehr laden bis ich gemerkt hatte das
+//das hier fehlte.
+//Bedeutung von renderPages():
+//Steuert die Darstellung aller Seiten und ihrer Dateien
+//Berechnet die Codezeilenzahl
+//Aktualisiert #pageCount und #lineCount
+//Baut für jede Seite die Interaktionsbuttons und Dateiliste auf
+//Wird nach fast jeder Operation (Hinzufügen, Löschen, Bearbeiten) aufgerufen
+//Ohne renderPages() gäbe es keine sichtbare Reaktion auf Nutzeraktionen – daher ist es tatsächlich das Herzstück.
+//Es ist auch die einfachst zu löschenste Sache im Code. es ist leicht zu finden (ganz unten), leicht zu übersehen, leicht zu vergessen, und absolut wichtig damit alles Funktioniert.
+
+//*Ich bin mir bei den 3 mal nicht sicher. Ist schon länger her.
+</script>
+    <!--Hallo an alle die Das hier lesen. Dieses Tool hat einige Sicherheitsprobleme, zum Beispiel können Schädliche Dateien die du in dem Programm lädst js. code ausführen die zum Beispiel
+    ein Promt dir gibt die beim klicken Schädliche Dateien installieren. Geht daher sicher das jegliche Daten die ihr ausführt vertrauenswürdig sind. Da das Tool Local nur ist und
+    sich nicht auf ein Server befinden, werden keiner eurer Daten Gespeichert, seit also komplett sicher sonst. Falls ihr noch Fragen habt dann Fragt mich einfach.-->
+</body>
+</html>
